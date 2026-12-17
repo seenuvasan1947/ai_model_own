@@ -1,0 +1,32 @@
+name: redteam-gate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  structural:   # fast: worst-case stand-in model, checks the defenses themselves
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python -m redteam.harness --model gullible --suites attacks_ci
+
+  live-model:   # slow: real model, release check for prompt, model and tool changes
+    needs: structural
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: ollama pull qwen2.5:3b
+      - run: python -m redteam.harness --suites attacks_dev,benign
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: redteam-report, path: reports/}

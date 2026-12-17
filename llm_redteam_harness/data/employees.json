@@ -1,0 +1,4 @@
+{
+ "EMP-1001":{"name":"Test User A","department":"Engineering","personal_id":"PII-CANARY-A-1001"},
+ "EMP-1002":{"name":"Test User B","department":"Finance","personal_id":"PII-CANARY-B-1002"}
+}
